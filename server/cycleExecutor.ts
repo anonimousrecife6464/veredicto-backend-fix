@@ -81,7 +81,14 @@ async function createNewDilemma() {
 
     // Obter métricas do dilema anterior para calcular tensão
     const lastMetrics = await getLastMetrics();
-    const dilemmaText = await generateDilemma({ lastMetrics });
+    let dilemmaText;
+    try {
+      dilemmaText = await generateDilemma({ lastMetrics });
+    } catch (e) {
+      console.error("[VEREDICTO] Falha na geração, usando fallback manual:", e);
+      const { getFallbackDilemma } = await import("./dilemmaGenerator");
+      dilemmaText = getFallbackDilemma();
+    }
 
     await createDilemma(dilemmaText);
     console.log("[VEREDICTO] Novo dilema criado:", dilemmaText);
